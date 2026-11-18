@@ -1,5 +1,5 @@
 ---
-status: draft
+status: planned
 ---
 
 # Phase 5 - Modernize the install script for Neovim
@@ -57,6 +57,9 @@ Facts checked before writing (`~/bootstrap` at `1b0776a`, release pages, this bo
 
 ### Open questions for this phase
 
+All settled (`00_start.md`, decisions 40-44): rename yes, tarballs pinned, parsers on first launch, Go bumped, `ag` kept, Docker container test by the user.
+The text below is the proposal as asked.
+
 1. **Script name?** Recommended: `git mv install_vim.sh install_neovim.sh`; nothing refers to the old name. The README gets an `install_neovim` section and loses "vim" from `install_basics`.
 2. **Versions?** Recommended: pin what this box runs and was tested with (Neovim 0.12.6, tree-sitter 0.27.1, lua-language-server 3.19.2), each with its release sha256; the package-manager tools install their latest (`uv tool`, `go install @latest`, npm), since they check their own downloads and re-running is safe.
    The alternative is pinning those too (basedpyright 1.40.2, gopls v0.24.0, bash-language-server 5.8.1), as the system note did.
@@ -82,13 +85,12 @@ Facts checked before writing (`~/bootstrap` at `1b0776a`, release pages, this bo
    - `nvim --headless "+Lazy! restore" +qa` when `~/.config/nvim` exists (it comes from `install.py` in `install_basics.sh`), else a line saying to run `install.py` first.
    - A closing message: the first launch compiles the treesitter parsers and downloads blink's matcher.
    - Removed: `vim-gtk3`, the `libcanberra` modules, `~/.myvim`, `python3-venv`, `cmake`, `python3-dev`, `vim +PlugInstall`, the YouCompleteMe lines.
-2. `install_tools.sh`: drop `silversearcher-ag` (question 5).
-3. README: the `install_neovim` section (what it installs, run after `install_basics.sh` and `install_tools.sh`), "vim" out of the `install_basics` list, `ag` out of `install_tools`.
-4. **Check** on this box, unprivileged: `bash -n` and `shellcheck` on the script; the version-skip logic (every pinned binary already present here, so a run must skip the downloads).
+2. README: the `install_neovim` section (what it installs, run after `install_basics.sh` and `install_tools.sh`), "vim" out of the `install_basics` list.
+3. **Check** on this box, unprivileged: `bash -n` and `shellcheck` on the script; the version-skip logic (every pinned binary already present here, so a run must skip the downloads).
    The full script needs sudo for apt, so a real run here is a sudo-handoff; on this box it should install nothing new.
-5. **Verify** per question 6: twice on a clean machine, then `nvim` opens a `.py` file with highlighting, ruff and basedpyright attached, and blink's menu.
+4. **Verify** per question 6 (decision 43): twice on a clean machine, then `nvim` opens a `.py` file with highlighting, ruff and basedpyright attached, and blink's menu.
 
-### Deep probe to approve separately
+### Deep probe, not taken (decision 44)
 
 A first-launch rehearsal on this box: run the config with scratch `XDG_DATA_HOME`/`XDG_STATE_HOME`/`XDG_CACHE_HOME` (plugins, parsers and blink's matcher land in the scratchpad), `nvim --headless "+Lazy! restore" +qa`, then check what a first interactive-like start does.
 It writes only to the scratchpad and takes about 5 minutes (about 20 plugin clones and 22 parser compiles). It would confirm question 3 and step 1's `Lazy! restore` line without a clean machine.

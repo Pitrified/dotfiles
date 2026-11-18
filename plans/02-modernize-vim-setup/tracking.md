@@ -37,7 +37,7 @@ Analysis, inventory, and the decisions behind this scope are in
 | 2  | Scaffold the Neovim config (init.lua, lazy.nvim boot) | [`02_scaffold_neovim_config.md`](02_scaffold_neovim_config.md)     | done   |
 | 3  | Migrate plugins + delete dead mappings                | [`03_migrate_plugins.md`](03_migrate_plugins.md)                   | in progress |
 | 4  | LSP, diagnostics & completion setup                   | [`04_lsp_and_completion.md`](04_lsp_and_completion.md)             | in progress |
-| 5  | Modernize the install script for Neovim               | [`05_modernize_install_script.md`](05_modernize_install_script.md) | draft  |
+| 5  | Modernize the install script for Neovim               | [`05_modernize_install_script.md`](05_modernize_install_script.md) | planned |
 | 6  | Docs, migration guide, remove `vim.symlink`           | [`06_docs_cleanup.md`](06_docs_cleanup.md)                         | draft  |
 
 Status values: draft / planned / in progress / done / superseded / discarded.
@@ -157,3 +157,4 @@ out on 2026-07-02, see Log).
   Groups: `/etc/group` no longer lists the user in `docker` or `lxd`, but processes started before the removal (this Claude session, from 2026-11-03) still carry both; `install_docker.sh` grants socket access through `setfacl`.
 - 2026-11-18 : `install_docker.sh`: the `setfacl` on the docker socket removed at the user's request, replaced by a comment (root-equivalent access; run docker as root; leave the `docker` and `lxd` groups). Uncommitted in `~/bootstrap`.
   History: the user removed `pmn` from `docker` (23:06) and `lxd` (23:18) on 2026-10-15 (`~/repos/plans/2026-10-14_00_g4_to_g7_box_swap/tracking.md`, logs `~/handoff-logs/*-group-removal.log`), after the box-swap gap check; the box last booted at 22:27 that day, so the lingering `systemd --user` (pid 2092) and every zellij server it started since still carry both groups. Only a reboot clears them.
+- 2026-11-18 : user settled phase 5 (decisions 41-44): tarballs pinned, others latest; parsers on first launch; Docker container test run by the user; rename to `install_neovim.sh`. `ag` stays, the rehearsal is not run. Phase 5 is now `planned`.

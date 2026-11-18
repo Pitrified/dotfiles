@@ -276,3 +276,12 @@ Settled with the user on the phase 4 Plan draft.
 40. **Go too old for gopls?** → **Bump `install_go.sh`** in this phase (the user's choice): Go 1.27.4, sha256-checked, skipped when that version is installed, `set -euo pipefail`.
     The `~/.bash_aliases.local` PATH lines are dropped: the dotfiles `go` topic already adds `/usr/local/go/bin` and `$(go env GOPATH)/bin`, and the old lines were appended again on every run.
     Rejected: gating gopls on the Go version with the bump left for later.
+41. **Versions?** → **Pin the tarballs only**: Neovim 0.12.6, tree-sitter 0.27.1, lua-language-server 3.19.2 (what G7 runs), each with its release sha256.
+    ruff, basedpyright, gopls and bash-language-server install their latest through uv, go and npm, which check their own downloads.
+    Rejected: pinning those too (reproducible, but bumped by hand).
+42. **Parsers on first launch?** → **The first interactive launch compiles them** in the background; the script says so. No dotfiles change.
+    Rejected: `treesitter.lua` waiting for the install when headless.
+43. **Clean-machine test?** → **A throwaway `ubuntu:26.04` Docker container run by the user** (sudo-handoff), the scripts run twice inside.
+    Rejected: the next real machine; a fresh user account on G7.
+44. **Script name?** → **`install_neovim.sh`** (`git mv`), with its own README section.
+    Not taken: dropping `silversearcher-ag` (it stays in `install_tools.sh`); the first-launch rehearsal on G7 (not run).
