@@ -270,3 +270,9 @@ Settled with the user on the phase 4 Plan draft.
 38. **Diagnostics on screen?** → virtual text on, signs in the number column, `severity_sort`, an `E2 W1` count in the statusline, no location list opening by itself (`<leader>bs` fills it).
 39. **blink's fuzzy matcher?** → the prebuilt Rust binary, checked against the release's `.sha256`, with `prefer_rust_with_warning`.
     Rejected: `lua` (no download, but no typo resistance or frecency).
+
+## Phase 5 decisions - resolved 2026-11-18
+
+40. **Go too old for gopls?** → **Bump `install_go.sh`** in this phase (the user's choice): Go 1.27.4, sha256-checked, skipped when that version is installed, `set -euo pipefail`.
+    The `~/.bash_aliases.local` PATH lines are dropped: the dotfiles `go` topic already adds `/usr/local/go/bin` and `$(go env GOPATH)/bin`, and the old lines were appended again on every run.
+    Rejected: gating gopls on the Go version with the bump left for later.
