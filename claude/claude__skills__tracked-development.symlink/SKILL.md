@@ -304,15 +304,14 @@ until it is actually picked up.
 this checkout: a number is claimed the moment any branch creates the folder.
 Run `plans.py branches`, tell the person which numbers are taken and on which
 refs, and ask which to use. Two branches that each take `max + 1` on their own
-produce the collision one number along. The spin-off's `00_start.md` is first
-committed on its own branch, `feat/<NN_name>`, cut from the default branch, not
-on the originating folder's branch.
+produce the collision one number along. The spin-off's `00_start.md` is
+committed on the branch being worked, beside the originating folder: no branch
+is cut just to spin off a folder. Its own `feat/<NN_name>` branch is cut when the
+folder is picked up (below).
 
-**Links across branches.** Each feature is worked on its own branch (below), so
-a spin-off usually lives on a branch the originating folder is not on, and a
-relative link to it is broken there. Link within a branch; across branches,
-name the folder (`25_skill_to_dotfiles`, on `feat/25_skill_to_dotfiles`) and
-turn the name into a link once both are on the same branch.
+**Links across branches.** A folder on another branch is named, not linked
+(`25_skill_to_dotfiles`, on `feat/25_skill_to_dotfiles`): a relative link to it
+is broken there. Turn the name into a link once both are on the same branch.
 
 ## Status values (frontmatter `status:`)
 
@@ -348,7 +347,8 @@ point at an instance of it.
 
 A feature folder is worked on a branch named after it, `feat/<NN_name>`, so the
 branch list sorts the way the plans do and a branch name answers what it is for
-with a folder to read.
+with a folder to read. The branch is cut from the default branch when the folder
+is picked up, not when it is created as a draft.
 
 The merge is not part of finishing the feature. An effort ends with its last
 phase closed: sub-plan and table at `done`, a dated log line, the folder's
