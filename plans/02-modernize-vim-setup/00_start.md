@@ -280,6 +280,7 @@ Settled with the user on the phase 4 Plan draft.
     ruff, basedpyright, gopls and bash-language-server install their latest through uv, go and npm, which check their own downloads.
     Rejected: pinning those too (reproducible, but bumped by hand).
 42. **Parsers on first launch?** → **The first interactive launch compiles them** in the background; the script says so. No dotfiles change.
+    Revised 2026-11-25 after the container test: the script waits for them. The test showed `Lazy! restore` already starts the install and quits partway (17 of 22), so parsers were missing until a long enough session. The list moves to `lua/config/treesitter_parsers.lua`, and the script waits on `install(list):wait()` in its own headless nvim, failing unless all are installed.
     Rejected: `treesitter.lua` waiting for the install when headless.
 43. **Clean-machine test?** → **A throwaway `ubuntu:26.04` Docker container run by the user** (sudo-handoff), the scripts run twice inside.
     Rejected: the next real machine; a fresh user account on G7.

@@ -1,5 +1,5 @@
 ---
-status: planned
+status: in progress
 ---
 
 # Phase 5 - Modernize the install script for Neovim
@@ -83,7 +83,8 @@ The text below is the proposal as asked.
    - `go install golang.org/x/tools/gopls@latest` when `go` is on PATH (else a skip line; `install_go.sh` now brings 1.27, decision 40); `npm install -g --prefix ~/.local bash-language-server`.
    - Dart: nothing (the Flutter SDK ships the server); a comment says so.
    - `nvim --headless "+Lazy! restore" +qa` when `~/.config/nvim` exists (it comes from `install.py` in `install_basics.sh`), else a line saying to run `install.py` first.
-   - A closing message: the first launch compiles the treesitter parsers and downloads blink's matcher.
+   - Then a second headless nvim waits for the parsers in `lua/config/treesitter_parsers.lua` (`install(list):wait()`, 10 minutes at most) and exits 1 unless all are installed (decision 42, revised 2026-11-25).
+   - A closing message: the first insert downloads blink's matcher.
    - Removed: `vim-gtk3`, the `libcanberra` modules, `~/.myvim`, `python3-venv`, `cmake`, `python3-dev`, `vim +PlugInstall`, the YouCompleteMe lines.
 2. README: the `install_neovim` section (what it installs, run after `install_basics.sh` and `install_tools.sh`), "vim" out of the `install_basics` list.
 3. **Check** on this box, unprivileged: `bash -n` and `shellcheck` on the script; the version-skip logic (every pinned binary already present here, so a run must skip the downloads).
