@@ -7,7 +7,8 @@ description: >-
   frontmatter. Use whenever work spans several phases or sessions, or when the
   user asks for "tracked development", a "phased plan", a "tracking file", a
   "plan folder", or to keep a long effort organized across context windows.
-  Also covers reviewing a plan before executing it: verifying its claims against
+  Also defines "the usual loop", the instruction to run a folder's phases back
+  to back (review, implement, commit, verify, fix, commit, next phase). Also covers reviewing a plan before executing it: verifying its claims against
   the system, checking consistency, bloat, pitfalls and anti-patterns, and
   add/remove passes. Ships scripts/plans.py, which lists and checks the numbered
   plans/ folders of a repo: use it when asked what is in progress or what to work
@@ -398,6 +399,7 @@ this shape:
 4. **Execute a phase.** Set its status to `in progress` in both the frontmatter
    and the table. **Review the plan before writing any code** (see "Reviewing a
    plan"), correcting it where it turns out to be wrong. Then do the work.
+   Running several phases back to back on one go-ahead is the usual loop, below.
 5. **Close a phase.** When "Done when" is verified, review the phase once more,
    set status to `done` in both places, and **append a dated line to the Log**
    describing what was actually done (including experiments tried, even ones
@@ -408,6 +410,36 @@ this shape:
    folders, and there is no roadmap document. Then, for the folder being worked,
    read `tracking.md`, then `00_start.md`, then the sub-plan of the first
    non-`done` phase. The files, not the prior context, are the source of truth.
+
+## The usual loop
+
+"The usual loop" (also "implement with the usual loop", "all phases, usual loop") is the instruction to run a folder's phases one after another, without a go-ahead between them.
+It authorizes the commits inside the loop and nothing else: no push, no merge, no other outward-facing step unless the instruction names it.
+
+For each phase, starting at the first one not `done`:
+
+1. **Review the sub-plan** as in "Reviewing a plan", against the code as it is now, since earlier phases of the same run have changed it.
+   Correct the plan where it is wrong; set the phase `in progress` in the frontmatter and the table.
+2. **Implement.**
+3. **Commit** the implementation.
+4. **Verify** the phase's "Done when" and the project's gates, then run the closing review.
+5. **Fix** what verification and the review found.
+   In-scope work is fixed here; out-of-scope work becomes a spin-off (see "Work that surfaces mid-effort"), not a fix.
+6. **Commit** the fixes together with the plan updates: `done` in both places, the Log line, "What the implementation found".
+7. **Proceed** to the next phase's review.
+
+Stop and ask instead of continuing when:
+
+- a decision is non-obvious: the plan and the conventions do not settle it, and a wrong guess would shape later phases.
+  Raise it as a `Qn` with a `NEW_ANS:` slot in `00_start.md`, say so in chat, and wait for the answer;
+  do not skip ahead to work that does not depend on it;
+- a "Done when" needs the person (a run on their device, their read of a render): commit what is done, say what to check, and leave the phase `in progress`;
+- verification keeps failing after a real attempt at the cause;
+- the next step needs something the loop does not authorize (a push, sudo, another machine).
+
+After the last phase, close the folder as in Workflow step 5.
+Report each phase with its commit ids and hand back the push as a command.
+Merging stays a separate decision (see "Branches and merging"): offer it, do not do it.
 
 ## Log conventions
 
