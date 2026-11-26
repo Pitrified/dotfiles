@@ -1,5 +1,5 @@
 ---
-status: in progress
+status: done
 ---
 
 # Phase 3 - Parallel sub-phases in worktrees
@@ -52,3 +52,11 @@ Q9 test, 2026-11-26, Claude Code 2.1.332: a throwaway repo in the session scratc
 - `.claude/` shows as untracked in the main checkout: nothing ignores it by default.
   The dotfiles `.gitignore` has no entry for it either.
 - Not tested: whether uncommitted changes in the main checkout reach the worktree (presumably not, as it starts from a commit), and which commit it starts from when the main checkout is on a feature branch rather than the default branch.
+
+Phase 3 run, 2026-11-26:
+
+- `.claude/worktrees/` is in `git/config__git__ignore.symlink`; `git check-ignore` reports it ignored in a fresh repo with no local entry.
+  Dotfiles already had `**/.claude/worktrees/` in its own `.git/info/exclude`, among other runtime paths that look written by Claude Code itself; the headless probe repo had none, so the global line is still needed.
+- The skill's "Parallel sub-phases" section is written.
+  The closing review fixed two things: the plan files are excluded from the disjoint-files test, since only the main agent edits them, and the base check uses the commit noted before the subagents start, not the feature branch's tip, which moves once the first branch is brought in.
+- Still untested: a real parallel run on a feature branch; it belongs to the trial.

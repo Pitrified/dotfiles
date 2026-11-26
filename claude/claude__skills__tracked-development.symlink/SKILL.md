@@ -444,14 +444,16 @@ Stop and ask instead of continuing when:
 ### Parallel sub-phases
 
 Most features are linear; the ordering is the numbering.
-Two sub-phases may run at once when neither needs the other's output and their files are disjoint, shared indexes and the plan files included.
+Two sub-phases may run at once when neither needs the other's output and the files they change are disjoint, shared indexes and changelogs included.
+The plan files do not count: only the main agent edits them.
 The later one says so in its body, as a line set at the review step: `Runs beside: NN, disjoint files: ...`.
 
 - Review both sub-plans, then commit the plan files: a worktree starts from a commit, so plan edits left uncommitted never reach it.
+  Note that commit's id; it is the base both worktrees should start from.
 - Hand each sub-phase to a subagent with `isolation: "worktree"`.
   It works in `<repo>/.claude/worktrees/agent-<id>` on its own branch `worktree-agent-<id>`, commits there only, and never pushes.
   The `Agent` result names the worktree path and branch.
-- Review each branch's diff, after checking that it starts from the feature branch's tip: `git merge-base --is-ancestor feat/<NN_name> worktree-agent-<id>`.
+- Review each branch's diff, after checking that it starts from that base: `git merge-base --is-ancestor <base> worktree-agent-<id>`.
   Bring the branches onto `feat/<NN_name>` in phase order, squashed into one commit per sub-phase when a branch has several.
 - Remove each worktree and its branch (`git worktree remove`, `git branch -D`), run the checks on the combined result, then close both phases as usual.
   Every plan-file edit stays with the main agent.
