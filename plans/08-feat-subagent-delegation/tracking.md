@@ -45,3 +45,5 @@ Append-only. Newest at the bottom.
   Fixed on the way: duplicate usage records, older and newer hand-back formats, foreground stub results, parallel batches handing back one after another.
   The judge (sonnet, medium) judged 20 sampled runs; 3 re-judged after the case-file fix; its quotes checked. Its own audit record is the first in `records.jsonl`.
   Baseline and eight broad pitfalls in `01_harvest_and_baseline.md`. Closing review: no further defects; the judge's leniency and the one dominant project are noted there as limits.
+- 2026-11-26 : phase 2 implemented (commit eddbe83): `Delegation` section in `CLAUDE.md`, delegation lines in the usual loop, `rules/subagent-audit.md` deployed with `install.py`.
+  Verification: the `Delegation` section works in a fresh session; the audit rule does not load, likely because its symlink target ends in `.symlink` (and `python.md` likewise never loaded). Raised as Q15; loop stopped.

@@ -304,6 +304,20 @@ Add/remove pass, 2026-11-26, answered in chat:
 - Skipped: a `worktree` record field (the harvest gets it from the meta files) and a cap on records per session.
 - Kept, not removed: both main-agent cost proxies, rough rather than token-exact; the one-in-four variation, rough, picked by a check of the cache ratio or a random draw; phase 3 as its own phase.
 
+Raised by the phase 2 verification:
+
+- Q15: The deployed rule `~/.claude/rules/subagent-audit.md` does not load: a new `claude -p` session lists `~/.claude/CLAUDE.md` and `local-box.md` only.
+  Both rules are symlinks with no `paths:` frontmatter; the visible difference is the target, `local-box.md` points to a `.md` file, the dotfiles one to `...subagent-audit.md.symlink`.
+  No saved transcript ever shows `python.md` loaded either, and its target also ends in `.symlink`, so it is likely the same cause, and has been since it was deployed.
+  Not yet confirmed. The cause is a guess until a probe settles it.
+  - a. First confirm with one probe: two temporary symlinks in `~/.claude/rules/`, one to a scratchpad `probe.md`, one to a scratchpad `probe.md.symlink`, one `claude -p` haiku session that lists its loaded files, then both links removed. About a minute; new sessions started meanwhile would load a one-line probe rule.
+    Then, if the extension is the cause, deploy rules as a folder: `claude/claude__rules__dotfiles.symlink/` holding `subagent-audit.md` (and later `python.md`), linked as `~/.claude/rules/dotfiles/`, the same pattern the skills use, so the loaded file ends in `.md` and `install.py` needs no change; this relies on rules being read from subfolders, which the same probe can check.
+  - b. Put the audit rule in `CLAUDE.md` for the trial and remove it by hand at the end (the option Q2 turned down).
+  - c. Teach `install.py` a naming form whose target keeps the `.md` extension.
+  - Recommended: a, the probe is cheap and settles both the cause and the folder layout; c changes the installer for every topic.
+    Fixing `python.md` is out of scope here and would be a spin-off, unless the folder layout makes it a one-line move.
+  - NEW_ANS:
+
 ## Sources
 
 - Claude Code docs, subagents: https://code.claude.com/docs/en/sub-agents

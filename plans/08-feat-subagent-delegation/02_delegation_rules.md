@@ -47,3 +47,7 @@ Context: [`00_start.md`](00_start.md), depends on [`01_harvest_and_baseline.md`]
 - A new session lists the rule, and one test delegation produces a record that joins with the harvest on `agentId`.
 
 ## What the implementation found
+
+- The `Delegation` section works in a fresh `claude -p` session: asked to delegate a line count, it picked `Explore` on `haiku` at `low`, wrote a prompt with goal, purpose, tools, output, boundaries, a check, and the closing subagent line, and reran the check itself.
+- The audit rule does not load in a new session, though its symlink resolves; raised as Q15 in `00_start.md`.
+  So no test record exists yet, and this phase stays `in progress`.
