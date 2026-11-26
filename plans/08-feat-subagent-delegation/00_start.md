@@ -1,5 +1,5 @@
 ---
-status: draft
+status: in progress
 priority: 0
 description: |
   Push clearly planned, easy work from the main agent to smaller subagents (sonnet, haiku) with a set effort,
