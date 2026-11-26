@@ -20,16 +20,21 @@ Context: [`00_start.md`](00_start.md), depends on [`01_harvest_and_baseline.md`]
 - `CLAUDE.md` section:
   - worded as a standing request from the user, so it overrides the harness default against spawning and against setting effort;
   - when to delegate: a step that is planned, bounded and checkable (Q6);
+  - it applies to the main session only: at most one layer of spawning, so a subagent does its task itself and spawns no agents (Q14);
   - the ladder from `00_start.md` ("A first draft of the ladder"), with model and effort named on every call;
-  - the prompt contract: goal, output format, tools to use, boundaries, "do not commit";
+  - the prompt contract: goal, output format, tools to use, boundaries, "do not commit" (a worktree subagent commits on its worktree branch only, as phase 3 describes);
   - the main agent reviews every result (reads the diff, runs the checks) before using or committing it.
 - Skill lines in "The usual loop": the implement and fix steps may go to a subagent; review, verify, commit and plan-file edits stay with the main agent.
 - Audit rule file:
   - the end date (about 2026-12-10) and the record goal (about 20);
   - after each subagent run: review it, then append one record to `~/.cache/subagent-audit/records.jsonl` with `agentId` and the judgment fields from `00_start.md`;
-  - about one run in four changes one setting on purpose and records which;
+  - about one run in four changes one setting on purpose and records which, picked roughly: by the share of varied records in the cache or by a random draw under 0.25;
+  - records are written by the main session only, never by a subagent (Q14);
+  - how to end the trial: delete the rule file and its symlink, nothing else to undo;
   - no workaround from a small agent is committed: fix it properly or redo it.
-- Check how `install.py` deploys `claude__rules__*.symlink` and use the same path as `python.md`.
+- The rule file and the `CLAUDE.md` section are self-contained: the record fields are written out in the rule file, and neither file names this plan folder or a `Qn`.
+  `plans.py check --citations` cannot enforce that here (the dotfiles folders use hyphenated names the script does not match), so check it by reading the diff.
+- Deploy as `claude/claude__rules__python.md.symlink` already is: it resolves to `~/.claude/rules/python.md`.
 
 ## Out of scope
 

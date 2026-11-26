@@ -11,7 +11,10 @@ Analysis and decisions in [`00_start.md`](00_start.md).
 - Numbers come from a script over the saved transcripts; the main agent writes only its verdict on each run (Q7).
 - About one run in four changes one setting on purpose (Q5).
   Double work and main-agent reviews are accepted costs; no workaround from a small agent is committed to a repo.
+- At most one layer of subagent spawning: the delegation rule and the audit records are for the main session only (Q14).
 - Parallel sub-phases are marked by a line in the sub-plan body; a frontmatter field only if the pattern turns out useful and common (Q11).
+- A worktree subagent commits on its own `worktree-agent-<id>` branch only; the main agent brings it onto the feature branch, squashed into one commit per sub-phase when needed (Q12).
+  `.claude/worktrees/` is ignored globally, in the git ignore file dotfiles deploys (Q13).
 
 ## Phases
 
@@ -19,7 +22,7 @@ Analysis and decisions in [`00_start.md`](00_start.md).
 | -- | --------------------------------- | ---------------------------------------------------------- | ------- |
 | 1  | Harvest script and baseline       | [`01_harvest_and_baseline.md`](01_harvest_and_baseline.md) | planned |
 | 2  | Delegation rules and audit rule   | [`02_delegation_rules.md`](02_delegation_rules.md)         | planned |
-| 3  | Parallel sub-phases in worktrees  | [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)   | draft   |
+| 3  | Parallel sub-phases in worktrees  | [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)   | planned |
 | 4  | Trial and close-out               | [`04_trial_and_close.md`](04_trial_and_close.md)           | draft   |
 
 Status values: draft / planned / in progress / done / superseded / discarded.
@@ -30,3 +33,11 @@ Append-only. Newest at the bottom.
 
 - 2026-11-26 : bootstrapped the folder; research on subagent model and effort settings, local inventory of 216 past subagent runs; Q1-Q8 answered and folded in.
 - 2026-11-26 : Q9-Q11 answered. First worktree-isolation test refused: the session was started in `/home/pmn`, not a repo, so worktrees come from the session's start directory. The rest of the test moves to phase 3.
+- 2026-11-26 : cut branch `feat/08-feat-subagent-delegation` from master.
+  Q9 test done in a throwaway scratchpad repo via a `claude -p` sonnet session: the worktree is `<repo>/.claude/worktrees/agent-<id>` on branch `worktree-agent-<id>`, kept with its commit after the session ends, reachable from the main checkout; `.claude/` is not ignored by default.
+  Findings in `03_parallel_sub_phases.md`; Q12 (committing in a worktree) and Q13 (ignoring `.claude/worktrees/`) raised.
+- 2026-11-26 : Q12-Q13 folded in; phase 3 to `planned`, sequenced after phase 2 since both edit the skill's usual loop.
+  Review of phases 1-4: claims checked (218 runs on disk, newer meta files carry effort and worktree fields, `~/.config/git/ignore` is a live symlink into dotfiles, `python.md` deploy path confirmed); `plans.py` does not match this repo's hyphenated folder names, so its checks do not run here.
+  Corrections: phase 1 reads the new meta fields; phase 2 rule files are self-contained with no plan citations; the first real parallel run moved from phase 3 to phase 4.
+  Finding raised as Q14 (subagents inheriting the push to delegate).
+- 2026-11-26 : Q14 folded in (one layer of spawning at most). Add/remove pass answered: added a `spawnDepth` summary, an end-of-trial line in the audit rule, and a saved judge rubric; kept both cost proxies (rough), the rough one-in-four variation and phase 3 as its own phase.

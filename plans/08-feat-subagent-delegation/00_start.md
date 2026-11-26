@@ -142,6 +142,7 @@ Rough proxies the harvest can compute:
 
 Both are proxies with a known ceiling: they do not see the main agent's thinking spent deciding what to put in the prompt.
 They are enough to tell "a 300-token prompt" from "a 3000-token prompt" and to set that against the verdict.
+An order of magnitude is the target, not a token-exact count.
 
 ### Deliberate variation
 
@@ -150,6 +151,7 @@ To learn "how small can it be" and "how much plan is enough", a few runs should 
 the same kind of step at haiku vs sonnet, or at medium vs high, or with a terse vs structured prompt.
 The record notes which knob was varied.
 Settled by Q5: about one run in four.
+The ratio is rough: a session picks a varied run either by checking the share of varied records in the cache or by a plain random draw (`random() < 0.25`).
 Double work when an agent turns out too small is an accepted cost, and so is the main agent's review of every hand-back.
 What is not accepted is a workaround from a small agent landing in a repo: a result that needs a hack is fixed properly or redone before it is committed.
 
@@ -166,12 +168,13 @@ This is lighter than the `sibling-worktree` skill, which opens a second full ses
 Here one main session stays in charge and hands each independent sub-phase to a subagent in its own worktree.
 
 - **Mechanism.** The `Agent` call takes `isolation: "worktree"`: the subagent works in its own git worktree, which is removed if it made no changes.
-  Not checked yet: where a changed worktree lives, which branch it is on, and how its commits come back (Q9).
+  Settled by the Q9 test: it lives at `<repo>/.claude/worktrees/agent-<agentId>` on branch `worktree-agent-<agentId>`, is kept with its commits after the run, and is reachable from the main checkout (details in [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)).
+  The worktree subagent commits on that branch (Q12), and `.claude/worktrees/` goes in the global git ignore (Q13).
 - **What counts as independent.** Most features are linear, so this is the exception.
   Two sub-phases qualify when neither needs the other's output and they touch disjoint files.
   The tracked-development convention says a phase file has no `depends_on`: "inside a feature, the ordering is the numbering".
   So parallel phases are a new idea for the skill, and how they are marked is Q11.
-- **Back in the main tree.** The main agent reviews each worktree's result as for any hand-back, brings it onto the `feat/<NN_name>` branch in phase order, runs the gates on the combined result, and commits the plan updates.
+- **Back in the main tree.** The main agent reviews each worktree's result as for any hand-back, brings it onto the `feat/<NN_name>` branch in phase order (squashed into one commit per sub-phase when the worktree branch has several, Q12), removes the worktree and its branch, runs the gates on the combined result, and commits the plan updates.
 - **Pitfalls.** Each worktree needs the repo's setup (venv, installs), which can cost more than the step saves.
   Two sub-plans that look disjoint can still both edit a shared file (an index, a changelog, the tracking file); the plan files themselves are edited by the main agent only.
 
@@ -192,6 +195,7 @@ To be tuned by the trial, not fixed:
 - **Lost decisions.** A small agent does not see the conversation, so anything decided in chat and not in the plan or the prompt is lost.
   For tracked work, the sub-plan has to be current before the step is delegated, which the usual loop's review step already makes true.
 - **Commits and outward steps.** A subagent gets `CLAUDE.md`, so it already should not commit or push; the delegation prompt should still say "do not commit", and the main agent commits after review.
+  The exception is a subagent in its own worktree: it commits on its worktree branch only, never on the feature branch, and never pushes (Q12).
 - **Built-in agents without `CLAUDE.md`.** `web-fetch` does not get the user rules, so its output follows none of the style rules; that matters only if its text is pasted into files as is.
 - **Box rule on chains.** Subagents get `local-box.md` too, so the one-step-per-call rule applies to them; worth checking in the trial that they follow it.
 
@@ -254,6 +258,7 @@ To be tuned by the trial, not fixed:
   - First attempt, 2026-11-26, from a session started in `/home/pmn`: refused with "Cannot create agent worktree: not in a git repository and no WorktreeCreate hooks are configured".
     So the worktree comes from the session's start directory, not the shell's current directory: a session started outside a repo cannot use it, and a session started in a repo gets worktrees of that repo only.
     The rest of the test (where a changed worktree lands, its branch, how commits come back) needs a session started inside a git repo; it moves to phase 3.
+  - Second attempt, 2026-11-26, from a `claude -p` session started in a scratchpad repo: done, findings in [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md); it raised Q12 and Q13.
 - Q10: How far does the baseline read of past runs go?
   Numbers for all 216 runs are one cheap script pass. Judging "what went wrong" needs reading each prompt and what the parent did after the hand-back, which is real work.
   - a. Numbers for all; judgment on a sample of about 20, picked to cover sonnet vs unnamed and short vs long prompts, done by a sonnet subagent with a fixed rubric (itself a first delegation to audit).
@@ -267,6 +272,37 @@ To be tuned by the trial, not fixed:
   - c. No marker: the main agent decides at run time and logs it.
   - Recommended: a; it keeps the trial off the checker, and b can follow if the trial shows the pattern is used.
   - ANS: a, and a proper field (b) only if the pattern turns out useful and common.
+
+Raised by the Q9 test (findings in [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)):
+
+- Q12: The delegation contract says "do not commit", but in a worktree a commit on `worktree-agent-<agentId>` is how the result comes back: an uncommitted worktree may be removed as unchanged, and a commit is what can be merged or cherry-picked.
+  - a. Worktree subagents commit on their own worktree branch, never on the feature branch; the main agent reviews the branch diff and brings it onto `feat/<NN_name>`. "Do not commit" stays for subagents working in the main tree.
+  - b. Worktree subagents do not commit either; the main agent commits inside the worktree after review.
+  - Recommended: a, because the commit stays on a throwaway branch until review, and b needs the main agent to work inside a second tree.
+  - ANS: a. The main agent brings them in, squashing the worktree branch into a single commit for that sub-phase when needed, to keep the history clean.
+- Q13: `.claude/worktrees/` lands inside the repo and shows as untracked. How is it kept out of commits?
+  - a. A `.claude/worktrees/` line in each repo's `.gitignore` where parallel sub-phases are used, starting with dotfiles.
+  - b. One line in the global ignore that dotfiles already deploys, `git/config__git__ignore.symlink` (`~/.config/git/ignore`, read by git when `core.excludesFile` is unset, as it is here), so every repo is covered.
+  - c. Nothing: the main agent never runs `git add -A` and removes the worktree before committing.
+  - Recommended: b, because the path comes from Claude Code rather than from any repo, and one line in an existing file covers them all.
+  - ANS: b, a global ignore of `.claude/worktrees/`.
+
+Raised by the review after folding in Q12-Q13:
+
+- Q14: Subagents load `CLAUDE.md` and the rules (checked on 58 runs), and `general-purpose` has the `Agent` tool.
+  So the new "Delegation" section would also push a subagent to delegate further, and the audit rule would ask it to write records; `spawnDepth` in the meta files shows nesting is possible.
+  - a. The section says it applies to the main session only: a subagent does the task itself and does not spawn agents; the audit rule says the same about records.
+  - b. Allow one level of nesting for a subagent whose task is itself a multi-step plan.
+  - Recommended: a, because a nested run is reviewed by an agent that is itself unreviewed, which defeats the main-agent review the trial relies on; b can be tried later as a varied knob.
+  - ANS: a, strictly: at most one layer of subagent spawning, to keep things under control.
+
+Add/remove pass, 2026-11-26, answered in chat:
+
+- Added: a harvest summary by `spawnDepth`, to see whether nesting happens at all.
+- Added: a line in the audit rule on how to end the trial, since that file is what a session in another repo sees.
+- Added: the phase 1 judge rubric saved as a file next to the harvest script, so phase 4 reuses it.
+- Skipped: a `worktree` record field (the harvest gets it from the meta files) and a cap on records per session.
+- Kept, not removed: both main-agent cost proxies, rough rather than token-exact; the one-in-four variation, rough, picked by a check of the cache ratio or a random draw; phase 3 as its own phase.
 
 ## Sources
 

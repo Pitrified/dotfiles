@@ -1,5 +1,5 @@
 ---
-status: draft
+status: planned
 ---
 
 # Phase 3 - Parallel sub-phases in worktrees
@@ -8,26 +8,26 @@ status: draft
 
 Let one main session hand two independent sub-phases of one feature to subagents, each in its own worktree, and bring the results back in phase order.
 Lighter than the `sibling-worktree` skill, which opens a second full session for a second feature.
-Context: [`00_start.md`](00_start.md) "Parallel sub-phases", Q6, Q9, Q11.
-Can run beside phase 2: it edits the skill only, not `CLAUDE.md` or the rule file.
+Context: [`00_start.md`](00_start.md) "Parallel sub-phases", Q6, Q9, Q11, Q12, Q13.
+Runs after phase 2: both add lines to the skill's "The usual loop", so they are not disjoint files.
+The Q9 test that opened this phase is done (findings below) and ran before phase 1.
 
 ## Goals
 
-1. Know how `isolation: "worktree"` behaves when the subagent changes and commits something.
+1. Know how `isolation: "worktree"` behaves when the subagent changes and commits something. Done.
 2. A few lines in the tracked-development skill: when two sub-phases qualify, how a sub-plan says so, how the results come back.
+3. `.claude/worktrees/` ignored in every repo.
 
 ## Plan
 
-- Finish the Q9 test from a session started inside a git repo.
-  The first attempt showed worktrees come from the session's start directory.
-  Option: start a short `claude -p` session in the scratchpad probe repo, which spawns one sonnet subagent with `isolation: "worktree"` that commits one line.
-  Negotiate before running it: it starts a separate Claude session.
-- Record: where the worktree lives, its branch name, whether the commit is reachable from the main checkout, whether it is cleaned up after a change.
-- Skill lines:
+- Done: the Q9 test from a `claude -p` session in a scratchpad repo; findings below.
+- Add `.claude/worktrees/` to `git/config__git__ignore.symlink` (Q13).
+- Skill lines, next to phase 2's lines in "The usual loop":
   - two sub-phases qualify when neither needs the other's output and their files are disjoint;
   - the sub-plan says so in a body line, "Runs beside: NN, disjoint files: ...", set at the usual loop's review step (Q11);
-  - the main agent reviews each result, brings it onto `feat/<NN_name>` in phase order, runs the checks on the combined result, and does all plan-file edits itself.
-- Try it once on a real feature with two independent sub-phases, if one comes up during the trial.
+  - each goes to a subagent with `isolation: "worktree"`, which commits on its worktree branch only, never on the feature branch, and does not push (Q12);
+  - the main agent reviews each worktree branch's diff, brings it onto `feat/<NN_name>` in phase order, squashed into one commit per sub-phase when the branch has several (Q12), removes the worktree and its branch, runs the checks on the combined result, and does all plan-file edits itself.
+- The first real use, on a feature with two independent sub-phases, belongs to the trial (phase 4), not to this phase.
 
 ## Out of scope
 
@@ -38,5 +38,17 @@ Can run beside phase 2: it edits the skill only, not `CLAUDE.md` or the rule fil
 
 - The test's findings are recorded here.
 - The skill lines are written and reviewed.
+- `git check-ignore` reports `.claude/worktrees/x` as ignored in a repo with no local entry for it.
 
 ## What the implementation found
+
+Q9 test, 2026-11-26, Claude Code 2.1.332: a throwaway repo in the session scratchpad, a `claude -p` sonnet session started in it, one sonnet subagent with `isolation: "worktree"` that appended a line and committed.
+
+- The worktree is created inside the repo, at `<repo>/.claude/worktrees/agent-<agentId>`, on a new branch `worktree-agent-<agentId>`, started from the commit the main checkout was on.
+- The `Agent` result carries `agentId`, `worktreePath` and `worktreeBranch`, so the main agent knows where to look without asking the subagent.
+- While the subagent runs the worktree is `locked`; after it returns the lock is gone.
+- A worktree with a commit is kept, branch and all, even after the parent session exits.
+  The commit is in the same repo, so it is reachable from the main checkout: bringing it back is a `git merge` or `git cherry-pick` of `worktree-agent-<agentId>`, and cleanup is `git worktree remove` plus `git branch -D`.
+- `.claude/` shows as untracked in the main checkout: nothing ignores it by default.
+  The dotfiles `.gitignore` has no entry for it either.
+- Not tested: whether uncommitted changes in the main checkout reach the worktree (presumably not, as it starts from a commit), and which commit it starts from when the main checkout is on a feature branch rather than the default branch.

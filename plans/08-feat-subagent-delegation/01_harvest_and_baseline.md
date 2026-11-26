@@ -19,11 +19,13 @@ Context: [`00_start.md`](00_start.md), Q7, Q8, Q10.
 ## Plan
 
 - Row fields, per run: date, session id, project dir (the cwd, no repo content), agent type, requested model, model used, effort, whether the model was named, spawn depth, finished, task-prompt length in tokens (estimated from characters), token totals (input, cache creation, cache read, output, thinking), tool-use count, duration.
+- Newer `meta.json` files (seen 2026-11-26) also carry `effort`, `pickedEffortModel`, `spawnedWithWorktree`, `worktreePath` and `worktreeBranch`; older ones may not, so read them when present and fall back to the jsonl and the parent call.
 - From the parent session: the `Agent` call's `model` / `effort` / `isolation` parameters and the length of the result, joined on `toolUseId`.
 - Join point for later: `agentId`, which phase 2's agent-written records will carry.
-- Output: `runs.jsonl` and a short summary (counts and medians by model, effort and agent type) in `~/.cache/subagent-audit/`.
+- Main-agent cost proxies, rough (an order of magnitude, not token-exact): the delegation prompt's length, and the parent's tokens from the hand-back to its next unrelated action.
+- Output: `runs.jsonl` and a short summary (counts and medians by model, effort, agent type and `spawnDepth`) in `~/.cache/subagent-audit/`.
 - Sample of about 20: cover sonnet vs no model named, short vs long prompts, several projects.
-- Judgment by a sonnet subagent with a fixed rubric, per run:
+- Judgment by a sonnet subagent with a fixed rubric, saved as `judge_prompt.md` in this folder so phase 4 reuses it; per run:
   - was the prompt enough for the task (goal, output format, boundaries);
   - did the result answer it;
   - what did the parent do next (used as is, fixed, redid, ignored);
@@ -40,7 +42,7 @@ Context: [`00_start.md`](00_start.md), Q7, Q8, Q10.
 ## Done when
 
 - `harvest.py` runs over all saved runs without errors and its row count matches the number of `meta.json` files.
-- The summary and the judged sample exist in `~/.cache/subagent-audit/`.
+- The summary and the judged sample exist in `~/.cache/subagent-audit/`, and `judge_prompt.md` is in this folder.
 - The pitfalls list is written in this sub-plan's findings section, in broad terms with no repo details.
 
 ## What the implementation found

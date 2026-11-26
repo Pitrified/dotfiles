@@ -19,7 +19,8 @@ Context: [`00_start.md`](00_start.md), Q4, Q5; depends on [`02_delegation_rules.
 ## Plan
 
 - During the trial, no work in this folder except a log line when the rules are adjusted mid-trial.
-- At the end: run `harvest.py`, join on `agentId`, read the result by model, effort, plan detail and verdict.
+- Try parallel sub-phases once, if a feature with two independent sub-phases comes up.
+- At the end: run `harvest.py`, join on `agentId`, read the result by model, effort, plan detail and verdict; reuse `judge_prompt.md` for any sample that needs a second read.
 - Questions the findings answer:
   - how much plan a small agent needs, and what that plan costs the main agent;
   - how small an agent can go per kind of task;
