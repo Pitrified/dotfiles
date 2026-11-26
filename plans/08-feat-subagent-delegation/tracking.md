@@ -20,7 +20,7 @@ Analysis and decisions in [`00_start.md`](00_start.md).
 
 | #  | Phase                             | Plan                                                       | Status  |
 | -- | --------------------------------- | ---------------------------------------------------------- | ------- |
-| 1  | Harvest script and baseline       | [`01_harvest_and_baseline.md`](01_harvest_and_baseline.md) | in progress |
+| 1  | Harvest script and baseline       | [`01_harvest_and_baseline.md`](01_harvest_and_baseline.md) | done        |
 | 2  | Delegation rules and audit rule   | [`02_delegation_rules.md`](02_delegation_rules.md)         | planned |
 | 3  | Parallel sub-phases in worktrees  | [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)   | planned |
 | 4  | Trial and close-out               | [`04_trial_and_close.md`](04_trial_and_close.md)           | draft   |
@@ -41,3 +41,7 @@ Append-only. Newest at the bottom.
   Corrections: phase 1 reads the new meta fields; phase 2 rule files are self-contained with no plan citations; the first real parallel run moved from phase 3 to phase 4.
   Finding raised as Q14 (subagents inheriting the push to delegate).
 - 2026-11-26 : Q14 folded in (one layer of spawning at most). Add/remove pass answered: added a `spawnDepth` summary, an end-of-trial line in the audit rule, and a saved judge rubric; kept both cost proxies (rough), the rough one-in-four variation and phase 3 as its own phase.
+- 2026-11-26 : phase 1 done. `harvest.py` reads all 219 saved runs with no gaps; `--cases` writes case files for a sample; `judge_prompt.md` holds the rubric.
+  Fixed on the way: duplicate usage records, older and newer hand-back formats, foreground stub results, parallel batches handing back one after another.
+  The judge (sonnet, medium) judged 20 sampled runs; 3 re-judged after the case-file fix; its quotes checked. Its own audit record is the first in `records.jsonl`.
+  Baseline and eight broad pitfalls in `01_harvest_and_baseline.md`. Closing review: no further defects; the judge's leniency and the one dominant project are noted there as limits.

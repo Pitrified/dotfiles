@@ -21,6 +21,7 @@ CHARS_PER_TOKEN = 4
 AGENT_MESSAGE = '<agent-message from="{}"'
 TASK_NOTIFICATION = "<task-id>{}</task-id>"
 HARNESS_TOOLS = {"SubagentHandback"}  # the hand-back itself, not work done
+STUB_RESULT = "report was delivered to you as a message from"
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -153,6 +154,25 @@ def is_report(text: str) -> bool:
     return "<agent-message from=" in text or "<task-notification>" in text
 
 
+def is_final_result(record: dict) -> bool:
+    """Tell whether a record is a foreground Agent result that holds the report.
+
+    Newer sessions return a stub result that points to a separate
+    agent-message; that stub is not the report, the agent-message is.
+
+    Args:
+        record: One parent-session record.
+
+    Returns:
+        True for a completed Agent result whose text is the report itself.
+    """
+    result = record.get("toolUseResult")
+    if not isinstance(result, dict) or not result.get("agentId") or result.get("status") == "async_launched":
+        return False
+    text = " ".join(text_of(b.get("content")) for b in blocks_of(record) if b.get("type") == "tool_result")
+    return STUB_RESULT not in text
+
+
 def is_human_prompt(record: dict) -> bool:
     """Tell whether a parent record is a prompt typed by the person.
 
@@ -204,10 +224,34 @@ class ParentSession:
         Returns:
             True for a foreground Agent result or a queued background report.
         """
-        result = record.get("toolUseResult")
-        if isinstance(result, dict) and result.get("agentId") and result.get("status") != "async_launched":
+        if is_final_result(record):
             return True
         return "<agent-message from=" in delivered_text(record)
+
+    def next_boundary(self, start: int) -> int:
+        """Find where the parent's reaction to a hand-back ends.
+
+        Hand-backs of a parallel batch arrive back to back; one that follows
+        with no parent message in between belongs to the same reaction, so it
+        is skipped. Each run of the batch then gets the whole batch's reaction,
+        which over-counts per run: the proxy is rough by design.
+
+        Args:
+            start: Record index of the hand-back.
+
+        Returns:
+            Record index of the next boundary, or the session's length.
+        """
+        current = start
+        for boundary in self.boundaries:
+            if boundary <= current:
+                continue
+            between = self.records[current + 1 : boundary]
+            if self.is_handback(self.records[boundary]) and not any(r.get("type") == "assistant" for r in between):
+                current = boundary
+                continue
+            return boundary
+        return len(self.records)
 
     def handback(self, agent_id: str, tool_use_id: str) -> tuple[int, str] | None:
         """Find where a run's report reached the parent.
@@ -222,7 +266,7 @@ class ParentSession:
         notification = None
         for index, record in enumerate(self.records):
             result = record.get("toolUseResult")
-            if isinstance(result, dict) and result.get("agentId") == agent_id and result.get("status") != "async_launched":
+            if is_final_result(record) and result.get("agentId") == agent_id:
                 for block in blocks_of(record):
                     if block.get("tool_use_id") == tool_use_id:
                         return index, text_of(block.get("content"))
@@ -247,7 +291,7 @@ class ParentSession:
         Returns:
             The parent's output tokens in that span.
         """
-        end = next((b for b in self.boundaries if b > start), len(self.records))
+        end = self.next_boundary(start)
         return sum(int(u.get("output_tokens") or 0) for u in usage_by_message(self.records[start + 1 : end]).values())
 
 
@@ -376,7 +420,7 @@ def parent_reaction(parent: ParentSession, start: int, max_records: int = 60) ->
         Markdown lines: the parent's text, its tool calls and their results,
         then the start of whatever opened the next turn.
     """
-    end = next((b for b in parent.boundaries if b > start), len(parent.records))
+    end = parent.next_boundary(start)
     lines = []
     seen = set()
     for record in parent.records[start + 1 : min(end, start + 1 + max_records)]:
