@@ -22,7 +22,7 @@ Analysis and decisions in [`00_start.md`](00_start.md).
 | -- | --------------------------------- | ---------------------------------------------------------- | ------- |
 | 1  | Harvest script and baseline       | [`01_harvest_and_baseline.md`](01_harvest_and_baseline.md) | done        |
 | 2  | Delegation rules and audit rule   | [`02_delegation_rules.md`](02_delegation_rules.md)         | done        |
-| 3  | Parallel sub-phases in worktrees  | [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)   | planned |
+| 3  | Parallel sub-phases in worktrees  | [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)   | in progress |
 | 4  | Trial and close-out               | [`04_trial_and_close.md`](04_trial_and_close.md)           | draft   |
 
 Status values: draft / planned / in progress / done / superseded / discarded.

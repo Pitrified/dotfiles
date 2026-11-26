@@ -423,7 +423,8 @@ For each phase, starting at the first one not `done`:
 2. **Implement.**
    This step, and a fix in step 5, may go to a subagent, as the "Delegation" section of the user's `CLAUDE.md` describes.
    The sub-plan is the spec its prompt points to, so it has to be current first, which step 1 makes true.
-   The review, the verification, the commits and every plan-file edit stay with the main agent.
+   The review, the verification, the commits on the feature branch and every plan-file edit stay with the main agent.
+   Two sub-phases can run at once, see "Parallel sub-phases" below.
 3. **Commit** the implementation.
 4. **Verify** the phase's "Done when" and the project's gates, then run the closing review.
 5. **Fix** what verification and the review found.
@@ -439,6 +440,21 @@ Stop and ask instead of continuing when:
 - a "Done when" needs the person (a run on their device, their read of a render): commit what is done, say what to check, and leave the phase `in progress`;
 - verification keeps failing after a real attempt at the cause;
 - the next step needs something the loop does not authorize (a push, sudo, another machine).
+
+### Parallel sub-phases
+
+Most features are linear; the ordering is the numbering.
+Two sub-phases may run at once when neither needs the other's output and their files are disjoint, shared indexes and the plan files included.
+The later one says so in its body, as a line set at the review step: `Runs beside: NN, disjoint files: ...`.
+
+- Review both sub-plans, then commit the plan files: a worktree starts from a commit, so plan edits left uncommitted never reach it.
+- Hand each sub-phase to a subagent with `isolation: "worktree"`.
+  It works in `<repo>/.claude/worktrees/agent-<id>` on its own branch `worktree-agent-<id>`, commits there only, and never pushes.
+  The `Agent` result names the worktree path and branch.
+- Review each branch's diff, after checking that it starts from the feature branch's tip: `git merge-base --is-ancestor feat/<NN_name> worktree-agent-<id>`.
+  Bring the branches onto `feat/<NN_name>` in phase order, squashed into one commit per sub-phase when a branch has several.
+- Remove each worktree and its branch (`git worktree remove`, `git branch -D`), run the checks on the combined result, then close both phases as usual.
+  Every plan-file edit stays with the main agent.
 
 After the last phase, close the folder as in Workflow step 5.
 Report each phase with its commit ids and hand back the push as a command.
