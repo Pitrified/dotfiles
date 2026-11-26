@@ -286,3 +286,13 @@ Settled with the user on the phase 4 Plan draft.
     Rejected: the next real machine; a fresh user account on G7.
 44. **Script name?** → **`install_neovim.sh`** (`git mv`), with its own README section.
     Not taken: dropping `silversearcher-ag` (it stays in `install_tools.sh`); the first-launch rehearsal on G7 (not run).
+
+## Phase 6 decisions - resolved 2026-11-26
+
+45. **Cheatsheet?** → **Its own file, `nvim/vim_tips.md`**, moved unchanged from `vim.symlink/README.md`; `nvim/README.md` documents the setup. `tips/vim-latex.md` is dropped with its plugin.
+    Rejected: one README with the tips after the setup docs.
+46. **Migration guide?** → **Its own file, `nvim/MIGRATION.md`**, linked from `nvim/README.md`.
+    Rejected: a section of the README.
+47. **Aliases?** → **`vim` and `v` both run `nvim`**, in a new `nvim/aliases.bash`. Neither name was in use.
+48. **Spell file?** → **Machine-local**: `spellfile` set to `stdpath('data')/spell/en.utf-8.add`, outside the repo, as with the old gitignored `spell/`.
+    Rejected: tracking the word list in the repo; gitignoring `spell/` in the config folder.
