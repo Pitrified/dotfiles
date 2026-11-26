@@ -1,5 +1,5 @@
 ---
-status: in progress
+status: done
 ---
 
 # Phase 2 - Delegation rules and audit rule
@@ -50,4 +50,7 @@ Context: [`00_start.md`](00_start.md), depends on [`01_harvest_and_baseline.md`]
 
 - The `Delegation` section works in a fresh `claude -p` session: asked to delegate a line count, it picked `Explore` on `haiku` at `low`, wrote a prompt with goal, purpose, tools, output, boundaries, a check, and the closing subagent line, and reran the check itself.
 - The audit rule does not load in a new session, though its symlink resolves; raised as Q15 in `00_start.md`.
-  So no test record exists yet, and this phase stays `in progress`.
+  So no test record existed at first, and the phase stayed `in progress` until Q15 and Q16 were settled.
+- Cause, from three probes: a symlinked rule loads only when its target ends in `.md`, and not from `/tmp`; every dotfiles rule, `python.md` included, had never loaded.
+  Fixed by deploying the rules as one linked folder, `~/.claude/rules/dotfiles/`; README, installer docstring and the `CLAUDE.md` path line updated.
+- Re-test in a fresh session: the audit rule loads, `python.md` loads once a `.py` file is read, a test delegation (haiku, low) wrote its record, and all three records so far join the harvest on `agentId`.

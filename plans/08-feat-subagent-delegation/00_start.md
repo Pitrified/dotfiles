@@ -95,6 +95,7 @@ Three places, each holding one concern:
   The skill points to the `CLAUDE.md` rule rather than restating it.
 - **A temporary rule file, `~/.claude/rules/subagent-audit.md`, for the trial only.**
   Deployed as `claude/claude__rules__subagent-audit.md.symlink`, like `python.md`, and with no `paths:` frontmatter so it loads in every session.
+  Superseded by Q15 and Q16: a single-file link of that kind never loads, so it lives at `claude/claude__rules__dotfiles.symlink/subagent-audit.md`, beside `python.md`.
   It holds the after-each-subagent instructions and an end date.
   Ending the trial is deleting one symlink and one file, with no edit to `CLAUDE.md` that has to be undone by hand.
 

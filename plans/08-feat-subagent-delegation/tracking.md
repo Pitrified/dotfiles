@@ -21,7 +21,7 @@ Analysis and decisions in [`00_start.md`](00_start.md).
 | #  | Phase                             | Plan                                                       | Status  |
 | -- | --------------------------------- | ---------------------------------------------------------- | ------- |
 | 1  | Harvest script and baseline       | [`01_harvest_and_baseline.md`](01_harvest_and_baseline.md) | done        |
-| 2  | Delegation rules and audit rule   | [`02_delegation_rules.md`](02_delegation_rules.md)         | in progress |
+| 2  | Delegation rules and audit rule   | [`02_delegation_rules.md`](02_delegation_rules.md)         | done        |
 | 3  | Parallel sub-phases in worktrees  | [`03_parallel_sub_phases.md`](03_parallel_sub_phases.md)   | planned |
 | 4  | Trial and close-out               | [`04_trial_and_close.md`](04_trial_and_close.md)           | draft   |
 
@@ -50,3 +50,5 @@ Append-only. Newest at the bottom.
 - 2026-11-26 : Q15 probe: no new symlinked rule loads, whatever the target's extension or a folder layout; `python.md` never loads either; only the older `local-box.md` link does. Cause not found yet; reported back before choosing a fix.
 - 2026-11-26 : Q15 second probe and docs check: a plain file and a link to a `.md` under `~/repos/` both load; the first probe's targets were all under `/tmp`, so it did not test the extension. Docs: symlinks supported, skipped only in Cowork or on network paths.
 - 2026-11-26 : Q15 third probe: settled, a symlinked rule loads only when its target ends in `.md` (and not from `/tmp`); a linked folder of `.md` files works, path-scoped rules included. Every dotfiles rule, `python.md` included, has never loaded. Fix raised as Q16.
+- 2026-11-26 : phase 2 done (commits eddbe83, 0f491d9). Rules deployed as the folder `~/.claude/rules/dotfiles/` (Q16), which also fixes `python.md`; fresh-session re-test passes and the records join the harvest.
+  Closing review: phase 4 leaves out `plan: "test"` records; the brainstorm's old deploy path noted as superseded.
