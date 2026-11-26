@@ -54,3 +54,5 @@ Append-only. Newest at the bottom.
   Closing review: phase 4 leaves out `plan: "test"` records; the brainstorm's old deploy path noted as superseded.
 - 2026-11-26 : phase 3 done (commit 817ca01 plus review fixes): global ignore of `.claude/worktrees/`, "Parallel sub-phases" in the skill's usual loop. Closing review fixed the disjoint-files wording and the base check.
 - 2026-11-26 : phase 4 started: the audit rule loads in new sessions from today; trial to about 2026-12-10 and about 20 records. Records so far: 2 real, 1 test.
+- 2026-11-26 : first look at 18 records from three sessions: all valid and joined to the harvest, model and effort accurate; two varied runs gave real findings (label definitions in the prompt, an explicit page-fetch instruction for research).
+  Mid-trial rule change: a `batch` field (nine records were one labelling wave judged on one shared sample), a `review or labelling batch` task kind (`other` was used 10 times), and a fixed `plan` format `<folder>/<NN>`. Earlier records stay as written.

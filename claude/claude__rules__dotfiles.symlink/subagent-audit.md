@@ -14,10 +14,13 @@ Then append one JSON line to `~/.cache/subagent-audit/records.jsonl` (create the
 - `agentId`: from the `Agent` result;
 - `date`: `YYYY-MM-DD`;
 - `repo`: the repo folder name, or the working folder when it is not a repo;
-- `plan`: the plan folder and phase for tracked work, else `null`;
+- `plan`: `<folder>/<NN>` for tracked work, the plan folder and its phase number, e.g. `"24_partial_false_friend_meanings/04"`, with `00` for work on `00_start.md`; else `null`.
+  Anything more (a batch id, "brainstorm") goes in `fix_notes`, not here;
 - `model`, `effort`: as set on the call;
 - `varied`: `null`, or the one setting changed on purpose and from what, e.g. `"model: haiku instead of sonnet"`;
-- `task_kind`: search / read-and-summarize / mechanical edit / implement a planned step / research / other;
+- `batch`: `null`, or `{"id": "<short name>", "size": <runs>}` when the run is one of several alike runs sent for the same step (a labelling or review wave).
+  Every run of the batch gets its own record with the same `batch`; when the review was one sample across the whole batch, say so in `fix_notes`;
+- `task_kind`: search / read-and-summarize / mechanical edit / implement a planned step / research / review or labelling batch / other;
 - `plan_detail`: terse / structured (goal, output, boundaries, checks, in the prompt or in a file it points to) / file-and-line;
 - `verdict`: accepted as is / small fixes by the main agent / redone by the main agent / redone by a new subagent;
 - `fix_notes`: what had to be fixed, one or two lines;
