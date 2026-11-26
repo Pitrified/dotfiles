@@ -3,7 +3,8 @@ status: draft
 priority: 0
 description: |
   Push clearly planned, easy work from the main agent to smaller subagents (sonnet, haiku) with a set effort,
-  and run a two-week audit that records how each delegation went, so the instructions can be tuned on data.
+  run independent sub-phases in parallel worktrees, and run a two-week audit that records how each
+  delegation went, so the instructions can be tuned on data.
 ---
 
 # 08 - feat: delegate planned work to smaller subagents, with an audit trial
@@ -119,9 +120,17 @@ The join on `agentId` gives every run its numbers plus its verdict.
 
 ### Where it goes
 
-`~/repos/plans/subagent-audit/` as `records.jsonl` (agent-written), plus the harvest script and its output.
-`~/repos/plans` is the box-level scratch repo, already committed for history, and the records hold repo names and task text, which stay on the box.
-Open as Q3.
+Settled by Q3: raw data and reports are temporary, only the closing results are kept.
+
+- `~/.cache/subagent-audit/`, not committed: `records.jsonl` (agent-written) and the harvest output.
+  These hold repo names and task text, so they stay there.
+- This plan folder, committed: the harvest script, and at the end an `audit_findings.md` with broad good and bad notes that support the rule changes.
+  Nothing specific to a repo and no task details go in dotfiles.
+
+### Baseline from past runs
+
+Settled by Q8: the harvest also reads the 216 runs from before the rule, numbers only.
+It doubles as the first test of the script, and a read of what went wrong in some of them can tune the instructions before the trial starts (scope in Q10).
 
 ### How the main agent's own cost is measured
 
@@ -140,12 +149,31 @@ Observational data alone will mostly show whatever the default ladder picks.
 To learn "how small can it be" and "how much plan is enough", a few runs should move one knob on purpose:
 the same kind of step at haiku vs sonnet, or at medium vs high, or with a terse vs structured prompt.
 The record notes which knob was varied.
-Open as Q5.
+Settled by Q5: about one run in four.
+Double work when an agent turns out too small is an accepted cost, and so is the main agent's review of every hand-back.
+What is not accepted is a workaround from a small agent landing in a repo: a result that needs a hack is fixed properly or redone before it is committed.
 
 ### End of the trial
 
-At the end date, a session runs the harvest, reads the joined records, and proposes edits to the `CLAUDE.md` ladder and the prompt contract.
+Settled by Q4, roughly: about two weeks (around 2026-12-10) and about 20 records, assessed as the instructions get iterated rather than fixed in advance.
+At the end, a session runs the harvest, reads the joined records, writes `audit_findings.md`, and proposes edits to the `CLAUDE.md` ladder and the prompt contract.
 The temporary rule file is then removed.
+
+## Parallel sub-phases
+
+Asked in Q6: run two sub-phases of one feature at the same time when they are independent.
+This is lighter than the `sibling-worktree` skill, which opens a second full session for a second feature.
+Here one main session stays in charge and hands each independent sub-phase to a subagent in its own worktree.
+
+- **Mechanism.** The `Agent` call takes `isolation: "worktree"`: the subagent works in its own git worktree, which is removed if it made no changes.
+  Not checked yet: where a changed worktree lives, which branch it is on, and how its commits come back (Q9).
+- **What counts as independent.** Most features are linear, so this is the exception.
+  Two sub-phases qualify when neither needs the other's output and they touch disjoint files.
+  The tracked-development convention says a phase file has no `depends_on`: "inside a feature, the ordering is the numbering".
+  So parallel phases are a new idea for the skill, and how they are marked is Q11.
+- **Back in the main tree.** The main agent reviews each worktree's result as for any hand-back, brings it onto the `feat/<NN_name>` branch in phase order, runs the gates on the combined result, and commits the plan updates.
+- **Pitfalls.** Each worktree needs the repo's setup (venv, installs), which can cost more than the step saves.
+  Two sub-plans that look disjoint can still both edit a shared file (an index, a changelog, the tracking file); the plan files themselves are edited by the main agent only.
 
 ## A first draft of the ladder
 
@@ -174,44 +202,71 @@ To be tuned by the trial, not fixed:
   - b. sonnet only for now; haiku stays limited to built-in lookups until the trial shows it works.
   - c. something else (for example `fable`, whose place on the size ladder I have not checked).
   - Recommended: a, because the trial is meant to find how small an agent can go, and haiku is the bottom of that.
-  - NEW_ANS:
+  - ANS: a, "opus" was a typo.
 - Q2: Placement.
   - a. All three: a permanent "Delegation" section in `CLAUDE.md`, a few lines in the skill's usual loop, a temporary `rules/subagent-audit.md` for the trial.
   - b. `CLAUDE.md` only, audit included, and remove the audit section by hand at the end.
   - c. Skill only.
   - Recommended: a, because each file holds one concern and ending the trial is a delete, not an edit.
-  - NEW_ANS:
+  - ANS: a.
 - Q3: Where do the audit records live?
   - a. `~/repos/plans/subagent-audit/`, committed in the box-level plans repo.
   - b. `~/dotfiles/plans/08-feat-subagent-delegation/audit/`, next to this plan.
   - c. Not committed: a scratch folder under `~/.cache`.
   - Recommended: a, because the records name repos and tasks from every project, which is box data rather than dotfiles content, and dotfiles is pushed to GitHub.
-  - NEW_ANS:
+  - ANS: c. The raw data and reports are temporary artifacts, not kept forever.
+    Only the closing audit results that support the decisions are kept, in this dotfiles folder, with the tracking of this effort:
+    broad good and bad notes, nothing specific to a repo, no details leaking.
 - Q4: Trial length and end date.
   - a. Two weeks, ending 2026-12-10, end date written into the rule file.
   - b. Until about 20-30 records exist, whichever comes later.
   - Recommended: a with a floor of 20 records; the Anthropic post found about 20 cases enough to see the early effects.
-  - NEW_ANS:
+  - ANS: a and b, rough, to be assessed as we iterate on the skill.
 - Q5: Deliberate variation of model, effort and plan detail during the trial?
   - a. Yes, on about one run in four, varying one knob and recording which one.
   - b. No, observational only.
   - Recommended: a, because observational runs only measure the default ladder and cannot answer "how small can it be".
-  - NEW_ANS:
+  - ANS: a. Some risk of double work when an agent is too small is accepted.
+    Reviews by the main agent are an accepted cost of the audit, to keep repos clean meanwhile: no hacks leaking into actual codebases.
 - Q6: How strong is the push?
   - a. Default to delegating any step that is planned, bounded and checkable; stay in the main agent otherwise.
   - b. Delegate only when the step would also flood the main context (long reads, many files).
   - Recommended: a for the trial, since the point is to learn where it breaks; the end-of-trial review can narrow it.
-  - NEW_ANS:
+  - ANS: a. Also play with running sub-phases in parallel, with lightweight worktrees:
+    not a whole new Opus session on a different feature (the `sibling-worktree` skill), but two sub-phases of one feature at once, where they can be, since most features are linear.
+    Folded into "Parallel sub-phases".
 - Q7: Harvest mechanism.
   - a. A post-hoc script that reads `~/.claude/projects/*/*/subagents/` and joins the agent-written records on `agentId`.
   - b. A `SubagentStop` hook that appends the numbers as each run ends.
   - Recommended: a, because the data is already on disk, it needs no settings change, and the hook has reported bugs with incomplete transcripts.
-  - NEW_ANS:
+  - ANS: a.
 - Q8: Should the harvest also cover the 216 past runs, as a baseline before the new rule?
   - a. Yes, numbers only (they have no verdicts).
   - b. No, start clean.
   - Recommended: a; a single read of local files, cheap, and it shows what the unnamed-model runs cost on Opus.
-  - NEW_ANS:
+  - ANS: a. It also helps polish the scripts and find early delegation pitfalls from past runs: what went wrong that the instructions can already fix.
+- Q9: How is the worktree mechanism settled before the rule relies on it?
+  The `Agent` tool's `isolation: "worktree"` is documented only as "its own git worktree, auto-cleaned if unchanged"; where a changed one lives, its branch, and how the result returns are unknown.
+  - a. One probe: a throwaway git repo in the session scratchpad, one subagent with `isolation: "worktree"` making a one-line commit, then read where it landed. Writes only in the scratchpad, about two minutes, one small sonnet run.
+  - b. Read the docs only and design from them.
+  - Recommended: a, the docs are thin on exactly this and a wrong assumption here breaks the merge-back step.
+  - ANS: a.
+  - First attempt, 2026-11-26, from a session started in `/home/pmn`: refused with "Cannot create agent worktree: not in a git repository and no WorktreeCreate hooks are configured".
+    So the worktree comes from the session's start directory, not the shell's current directory: a session started outside a repo cannot use it, and a session started in a repo gets worktrees of that repo only.
+    The rest of the test (where a changed worktree lands, its branch, how commits come back) needs a session started inside a git repo; it moves to phase 3.
+- Q10: How far does the baseline read of past runs go?
+  Numbers for all 216 runs are one cheap script pass. Judging "what went wrong" needs reading each prompt and what the parent did after the hand-back, which is real work.
+  - a. Numbers for all; judgment on a sample of about 20, picked to cover sonnet vs unnamed and short vs long prompts, done by a sonnet subagent with a fixed rubric (itself a first delegation to audit).
+  - b. Numbers for all; judgment on the sample done by the main agent.
+  - c. Numbers only.
+  - Recommended: a, it tests the rubric and the delegation at once, and the main agent only checks the sample's findings.
+  - ANS: a.
+- Q11: How does a sub-plan say it can run beside another?
+  - a. A line in the sub-plan body (for example "Runs beside: 03, disjoint files: ..."), set at the usual loop's review step; no new frontmatter key and no checker change during the trial.
+  - b. A new frontmatter key such as `parallel_with`, with `plans.py` support.
+  - c. No marker: the main agent decides at run time and logs it.
+  - Recommended: a; it keeps the trial off the checker, and b can follow if the trial shows the pattern is used.
+  - ANS: a, and a proper field (b) only if the pattern turns out useful and common.
 
 ## Sources
 
