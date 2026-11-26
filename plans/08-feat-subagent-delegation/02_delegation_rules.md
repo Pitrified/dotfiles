@@ -13,7 +13,7 @@ Context: [`00_start.md`](00_start.md), depends on [`01_harvest_and_baseline.md`]
 
 1. A "Delegation" section in `claude/claude__CLAUDE.md.symlink`, about ten lines.
 2. A few lines in the tracked-development skill's "The usual loop", pointing to that section.
-3. A temporary rule file, `claude/claude__rules__subagent-audit.md.symlink`, deployed to `~/.claude/rules/subagent-audit.md`.
+3. A temporary rule file, `claude/claude__rules__dotfiles.symlink/subagent-audit.md`, deployed through the folder link `~/.claude/rules/dotfiles/` (Q15, Q16), with `python.md` moved into the same folder.
 
 ## Plan
 
@@ -34,7 +34,7 @@ Context: [`00_start.md`](00_start.md), depends on [`01_harvest_and_baseline.md`]
   - no workaround from a small agent is committed: fix it properly or redo it.
 - The rule file and the `CLAUDE.md` section are self-contained: the record fields are written out in the rule file, and neither file names this plan folder or a `Qn`.
   `plans.py check --citations` cannot enforce that here (the dotfiles folders use hyphenated names the script does not match), so check it by reading the diff.
-- Deploy as `claude/claude__rules__python.md.symlink` already is: it resolves to `~/.claude/rules/python.md`.
+- Deploy through one linked folder, `claude/claude__rules__dotfiles.symlink/` as `~/.claude/rules/dotfiles/`, because a symlinked rule loads only when its target ends in `.md` (Q15); move `python.md` there too, remove the two old links by hand, and update the README, the installer docstring and the `CLAUDE.md` line that name the old path (Q16).
 
 ## Out of scope
 
@@ -43,7 +43,7 @@ Context: [`00_start.md`](00_start.md), depends on [`01_harvest_and_baseline.md`]
 
 ## Done when
 
-- The three files are in place and `~/.claude/rules/subagent-audit.md` resolves to the dotfiles copy.
+- The three files are in place and `~/.claude/rules/dotfiles/subagent-audit.md` resolves to the dotfiles copy.
 - A new session lists the rule, and one test delegation produces a record that joins with the harvest on `agentId`.
 
 ## What the implementation found

@@ -32,5 +32,5 @@ A workaround from a subagent is still never committed: fix it properly or redo i
 
 ## Ending the trial
 
-Delete this file and its source in dotfiles, `claude/claude__rules__subagent-audit.md.symlink`; nothing else needs undoing.
+Delete this file in dotfiles, `claude/claude__rules__dotfiles.symlink/subagent-audit.md`; nothing else needs undoing.
 The records stay in `~/.cache/subagent-audit/` until they have been read, then that folder can go.

@@ -27,7 +27,7 @@ Context: [`00_start.md`](00_start.md), Q4, Q5; depends on [`02_delegation_rules.
   - which effort levels paid off;
   - whether the parallel sub-phases were used and worth it.
 - Write `audit_findings.md`, propose the rule edits as questions in `00_start.md`, fold them in.
-- Delete `claude/claude__rules__subagent-audit.md.symlink` and its deployed link.
+- Delete `claude/claude__rules__dotfiles.symlink/subagent-audit.md`; the folder link stays for `python.md`.
 - `~/.cache/subagent-audit/` can then be deleted at any time.
 
 ## Out of scope

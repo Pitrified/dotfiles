@@ -316,7 +316,26 @@ Raised by the phase 2 verification:
   - c. Teach `install.py` a naming form whose target keeps the `.md` extension.
   - Recommended: a, the probe is cheap and settles both the cause and the folder layout; c changes the installer for every topic.
     Fixing `python.md` is out of scope here and would be a spin-off, unless the folder layout makes it a one-line move.
-  - NEW_ANS:
+  - ANS: a; check whether the dotfiles way of symlinking works or is broken, then report back before choosing a fix.
+  - Probe, 2026-11-26, Claude Code 2.1.332: three temporary links in `~/.claude/rules/`, to a scratchpad `.md` file, to a `.md.symlink` file, and to a folder holding a `.md` file; a fresh `claude -p` session, its transcript read for each heading; links removed after.
+    None of the three loaded, the `.md` one included, while `local-box.md` did; after the session read a `.py` file, `python.md` did not load either.
+    So the extension is not the cause, and the dotfiles way is broken along with any new symlinked rule; `local-box.md` is the exception to explain.
+    The loader (read from the CLI bundle) follows symlinks but runs an extra check when a rule's link path and resolved path differ; what that check accepts is not yet known.
+  - Second probe, 2026-11-26: a plain file in `~/.claude/rules/` loads, and so does a link to a `.md` file under `~/repos/`.
+    So that first probe was confounded: all three of its targets were in the scratchpad under `/tmp`, which alone may explain why they were skipped.
+    Still open: whether a link to a `.md.symlink` target outside `/tmp` loads, which is the dotfiles case.
+  - Docs check (memory page): symlinks in `~/.claude/rules/` are supported and load without a dialog; the only documented skips are Cowork sessions and network paths; `.md` files are found recursively, so subfolders work. Nothing on target extensions or `/tmp`.
+  - Third probe, 2026-11-26: a link to `~/repos/x.md.symlink` does not load; a link to `~/dotfiles/x.md` loads; a linked folder `~/repos/x.symlink/` holding `.md` files loads, including a `paths:`-scoped rule once a matching file is read.
+    Settled: a symlinked rule loads only when its target file ends in `.md`, and targets under `/tmp` are skipped too.
+    So every dotfiles rule deployed as `claude__rules__<name>.md.symlink` has never loaded, `python.md` included.
+
+- Q16: How are the dotfiles rules deployed, given Q15?
+  - a. One linked folder: `claude/claude__rules__dotfiles.symlink/` holding `subagent-audit.md` and `python.md`, linked by `install.py` as `~/.claude/rules/dotfiles/` (the pattern the skills use, no installer change).
+    The two old links in `~/.claude/rules/` are removed by hand, since `install.py` does not prune; ending the trial is then deleting one file in that folder.
+  - b. The same folder for the audit rule only, and `python.md` left as it is, fixed in a spin-off.
+  - c. `install.py` copies rule files instead of linking them.
+  - Recommended: a, because the probe showed the folder works for both kinds of rule, the `python.md` fix is a `git mv` in the same commit, and leaving a rule known to be dead is worse than the small scope growth.
+  - ANS: a, done in this session and on this branch.
 
 ## Sources
 

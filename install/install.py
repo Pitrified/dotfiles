@@ -124,7 +124,7 @@ def link_config(config_at_dot, home_dir, backup_dir, dry_run=False):
     """Symlinks config_at_dot to its target in home_dir.
 
     A "__" in the stem expands to "/", so nested targets like
-    claude__rules__python.md.symlink -> ~/.claude/rules/python.md
+    claude__rules__dotfiles.symlink -> ~/.claude/rules/dotfiles
     (a topic with no "__" resolves flat, e.g. bash.symlink -> ~/.bash).
     Shared by both the topic-level (whole folder) and item-level symlinks.
     """

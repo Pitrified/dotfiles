@@ -26,9 +26,14 @@ track individual files and skill folders inside `~/.claude/` without symlinking
 the whole folder (which holds credentials and session state):
 
 * `claude/claude__CLAUDE.md.symlink` -> `~/.claude/CLAUDE.md`
-* `claude/claude__rules__python.md.symlink` -> `~/.claude/rules/python.md`
+* `claude/claude__rules__dotfiles.symlink/` -> `~/.claude/rules/dotfiles` (a folder of rule files, such as `python.md`)
 * `claude/claude__settings.json.symlink` -> `~/.claude/settings.json`
 * `claude/claude__skills__tracked-development.symlink/` -> `~/.claude/skills/tracked-development` (a folder, holding `SKILL.md` and any other skill assets)
+
+Rules go in the folder rather than as single `claude__rules__<name>.md.symlink` files:
+Claude Code loads a symlinked rule only when the file the link resolves to ends in `.md`,
+so a single-file link to a `*.md.symlink` target is silently skipped (seen on Claude Code 2.1.332).
+A linked folder keeps each rule's own `.md` name, and rules in subfolders of `~/.claude/rules/` load like the others.
 
 ### Local personalizations
 

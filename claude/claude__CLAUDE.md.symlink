@@ -1,7 +1,7 @@
 # User instructions (all projects)
 
 These are language-agnostic, project-agnostic rules.
-Language-specific rules live in `~/.claude/rules/<lang>.md` and load only when relevant files are touched.
+Language-specific rules live in `~/.claude/rules/dotfiles/<lang>.md` and load only when relevant files are touched.
 
 ## Style
 
