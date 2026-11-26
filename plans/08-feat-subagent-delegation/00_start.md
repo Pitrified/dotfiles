@@ -1,0 +1,221 @@
+---
+status: draft
+priority: 0
+description: |
+  Push clearly planned, easy work from the main agent to smaller subagents (sonnet, haiku) with a set effort,
+  and run a two-week audit that records how each delegation went, so the instructions can be tuned on data.
+---
+
+# 08 - feat: delegate planned work to smaller subagents, with an audit trial
+
+## The note
+
+In the user's words, 2026-11-26:
+
+> we want to push more for subagent usage. clearly planned, easy tasks should be delegated to a smaller agent like sonnet and opus.
+>
+> 1. search online a bit for patterns
+> 2. is it better to place this in the general claude or the tracked dev skill or both
+> 3. we want to do some auditing as we get used to the subagent approach, so like for a couple of weeks we want some additional instructions after the subagent saying to review the result, gather usage data, dump it somewhere with some metadata of the session - so that we can tweak the instructions.
+> like how aggressively we need to plan for a small agent to work well (and whether such a strong plan cost much on the big agent) - how small an agent can be - whether we can set reasoning as well as the agent (like sonnet medium/high/xhigh) - and so on.
+
+This file is the brainstorm only: nothing is written into `CLAUDE.md`, the skill or the rules yet.
+
+## Research
+
+### Mechanics, from the Claude Code subagent docs
+
+Read 2026-11-26 against Claude Code 2.1.331 (`code.claude.com/docs/en/sub-agents`).
+
+- **Model.** The `Agent` call takes a per-call `model` (aliases `sonnet`, `opus`, `haiku`, `fable`).
+  Precedence, first match wins: the per-call parameter, the agent definition's `model` frontmatter, `CLAUDE_CODE_SUBAGENT_MODEL`, the parent's model.
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` pins one model on every subagent and ignores the other two; forks always run on the parent's model.
+- **Effort.** Yes, it can be set with the model, so "sonnet at high" is a real setting.
+  Per-call `effort` (`low` / `medium` / `high` / `xhigh` / `max`, available levels depend on the model) overrides the frontmatter `effort`.
+  `CLAUDE_CODE_EFFORT_LEVEL` overrides both.
+  With neither set, the level comes from the spawner's effort, then `CLAUDE_CODE_SUBAGENT_EFFORT`, then the session's.
+  There is no per-subagent thinking toggle.
+- **Context.** A subagent does not get the Claude Code system prompt; its prompt is the definition body plus the task text.
+  Checked locally: the last 58 `general-purpose` runs on this box all received the user `CLAUDE.md` and rules; the built-in `web-fetch` agent did not.
+- **Cost.** Subagent requests count against the same usage limits as the main session.
+  There is no per-subagent cost report beyond `/tasks` and the result's `subagent_tokens` / `tool_uses` / `duration_ms` line.
+
+### Harness wording that the new rule has to override
+
+The `Agent` tool description in the main session says: do not spawn agents unless the user asks, and only when the user explicitly says to use a subagent.
+It also says to set `effort` only when the user, `CLAUDE.md` or a skill explicitly asks.
+So the rule has to be worded as a standing request from the user, naming model and effort, or the harness default wins.
+This is the same mechanism as the "Scope" section of `CLAUDE.md` overriding "act when you have enough information".
+
+### Patterns from the web
+
+- **Delegation prompt contract** (Anthropic, multi-agent research system).
+  Each subagent prompt states an objective, an output format, which tools and sources to use, and the task boundaries.
+  Short prompts ("research X") led to misread tasks and duplicated work.
+- **Cost of going multi-agent** (same source).
+  Agents use about 4x the tokens of a chat, multi-agent setups about 15x.
+  Token usage alone explained 80% of the performance variance in their eval.
+  Opus lead with Sonnet subagents beat single Opus by 90.2% on research, but they call most coding tasks a weaker fit: fewer parallel parts, more shared context.
+- **Evaluation** (same source).
+  About 20 representative cases are enough early on, because early effects are large.
+  An LLM judge with one rubric and a pass/fail works best when the answer is checkable; judge the end state, not the steps.
+- **Model routing** (community guides, unverified numbers).
+  The usual split is the large model for planning and review, sonnet for implementation, haiku for lookups and file navigation.
+  One pattern starts at haiku and escalates to sonnet when validation fails.
+  Savings claims of 30-50% are not backed by data I could check.
+- **SubagentStop hook** (community posts and Claude Code issues).
+  The payload carries `agent_id` and `agent_transcript_path` but no token counts.
+  Reported bugs: the transcript can be incomplete when the hook fires, and many stop events have no transcript file.
+
+### What is already on this box
+
+- 216 subagent transcripts under `~/.claude/projects/<project>/<session>/subagents/`.
+  - 101 `general-purpose` on `sonnet` and 3 `Explore` on `sonnet`, model named in the call.
+  - 111 `general-purpose` with no model named, so on the parent's model.
+  - 1 `web-fetch` on haiku.
+- Each run has `agent-<id>.meta.json`: `agentType`, `description`, `toolUseId`, `model`, `modelNotNamed`, `finished`, `spawnDepth`, `requestShape`.
+- Each `agent-<id>.jsonl` holds the task prompt (first user line), every message's `usage` (input, cache creation, cache read, output, thinking tokens), `effort`, `requestedModel`, timestamps, `cwd`, `gitBranch`.
+- The parent session's jsonl holds the `Agent` call itself (prompt, model, effort) and the result, joined by `toolUseId` / `agentId`.
+
+So nearly every number the audit wants is already on disk.
+The audit only has to add what is not: the main agent's judgment of the result.
+
+## Placement (question 2)
+
+Three places, each holding one concern:
+
+- **`CLAUDE.md`, a new "Delegation" section, permanent.**
+  The standing request to delegate, the model and effort ladder, the delegation prompt contract, and "review the result yourself".
+  It applies to every repo and every kind of work, tracked or not.
+  Short: about ten lines.
+- **`tracked-development` skill, a few lines in "The usual loop", permanent.**
+  A sub-plan step is the natural unit to delegate: it already has goals, out-of-scope and "Done when", which is the contract a small agent needs.
+  The loop's implement step (and some fix steps) may go to a subagent; the review, verify and commit steps stay with the main agent.
+  The skill points to the `CLAUDE.md` rule rather than restating it.
+- **A temporary rule file, `~/.claude/rules/subagent-audit.md`, for the trial only.**
+  Deployed as `claude/claude__rules__subagent-audit.md.symlink`, like `python.md`, and with no `paths:` frontmatter so it loads in every session.
+  It holds the after-each-subagent instructions and an end date.
+  Ending the trial is deleting one symlink and one file, with no edit to `CLAUDE.md` that has to be undone by hand.
+
+Recommendation: all three, as above.
+Putting it only in the skill misses untracked work (a one-off search, a scripted rename); putting it only in `CLAUDE.md` misses the step-level contract the skill already has.
+
+## The audit (question 3)
+
+### Split between what a script reads and what the agent writes
+
+- **Harvested by a script, after the fact:** model, effort, agent type, token totals per kind, tool-use count, duration, task-prompt length, cwd, branch, session id, date.
+  A script reads the transcripts and meta files; the main agent spends nothing on it, and it cannot misreport a number.
+- **Written by the main agent, right after the review:** one record per subagent run, keyed by `agentId`.
+  Only the fields that need judgment:
+  - `task_kind`: search / read-and-summarize / mechanical edit / implement a planned step / research / other;
+  - `plan_detail`: how much the prompt specified (terse / structured with goals and done-when / file-and-line level);
+  - `verdict`: accepted as is / small fixes by the main agent / redone by the main agent / redone by a new subagent;
+  - `fix_notes`: what had to be fixed, one or two lines;
+  - `would_change`: what the prompt, model or effort should have been, one line;
+  - `repo`, `plan` (folder and phase when tracked).
+
+The join on `agentId` gives every run its numbers plus its verdict.
+
+### Where it goes
+
+`~/repos/plans/subagent-audit/` as `records.jsonl` (agent-written), plus the harvest script and its output.
+`~/repos/plans` is the box-level scratch repo, already committed for history, and the records hold repo names and task text, which stay on the box.
+Open as Q3.
+
+### How the main agent's own cost is measured
+
+"Whether a strong plan costs much on the big agent" is the hard number.
+Rough proxies the harvest can compute:
+
+- the delegation prompt's length in tokens, which is close to the output tokens the main agent spent writing it;
+- the main agent's tokens from the hand-back to the next unrelated action, which is the review and fix cost.
+
+Both are proxies with a known ceiling: they do not see the main agent's thinking spent deciding what to put in the prompt.
+They are enough to tell "a 300-token prompt" from "a 3000-token prompt" and to set that against the verdict.
+
+### Deliberate variation
+
+Observational data alone will mostly show whatever the default ladder picks.
+To learn "how small can it be" and "how much plan is enough", a few runs should move one knob on purpose:
+the same kind of step at haiku vs sonnet, or at medium vs high, or with a terse vs structured prompt.
+The record notes which knob was varied.
+Open as Q5.
+
+### End of the trial
+
+At the end date, a session runs the harvest, reads the joined records, and proposes edits to the `CLAUDE.md` ladder and the prompt contract.
+The temporary rule file is then removed.
+
+## A first draft of the ladder
+
+To be tuned by the trial, not fixed:
+
+- lookups, file search, reading a page: `haiku` or `Explore`, `low` / `medium`;
+- a planned, bounded edit with a mechanical check (a rename, a test file from a spec, a sub-plan step with a clear "Done when"): `sonnet`, `medium` / `high`;
+- a step that needs design calls the plan does not settle: stays in the main agent, or `opus` at `high` when its context would flood the main one;
+- never delegated: decisions that are the user's, reviews of the delegated work, commits.
+
+## Pitfalls
+
+- **Unreviewed hand-backs.** The report is model output; a diff that "passed" in the report has to be re-checked by the main agent (the gate run, a read of the diff).
+  This is in the trial instructions and should stay after it.
+- **Parallel edits.** Two subagents editing the same tree collide; parallel writers need `isolation: "worktree"` or disjoint files.
+- **Lost decisions.** A small agent does not see the conversation, so anything decided in chat and not in the plan or the prompt is lost.
+  For tracked work, the sub-plan has to be current before the step is delegated, which the usual loop's review step already makes true.
+- **Commits and outward steps.** A subagent gets `CLAUDE.md`, so it already should not commit or push; the delegation prompt should still say "do not commit", and the main agent commits after review.
+- **Built-in agents without `CLAUDE.md`.** `web-fetch` does not get the user rules, so its output follows none of the style rules; that matters only if its text is pasted into files as is.
+- **Box rule on chains.** Subagents get `local-box.md` too, so the one-step-per-call rule applies to them; worth checking in the trial that they follow it.
+
+## Open questions
+
+- Q1: The note says "a smaller agent like sonnet and opus". The main sessions run on Opus 5.5, so `opus` is not smaller. Did you mean sonnet and haiku?
+  - a. sonnet and haiku as the delegation targets; opus only for a heavy step that would flood the main context.
+  - b. sonnet only for now; haiku stays limited to built-in lookups until the trial shows it works.
+  - c. something else (for example `fable`, whose place on the size ladder I have not checked).
+  - Recommended: a, because the trial is meant to find how small an agent can go, and haiku is the bottom of that.
+  - NEW_ANS:
+- Q2: Placement.
+  - a. All three: a permanent "Delegation" section in `CLAUDE.md`, a few lines in the skill's usual loop, a temporary `rules/subagent-audit.md` for the trial.
+  - b. `CLAUDE.md` only, audit included, and remove the audit section by hand at the end.
+  - c. Skill only.
+  - Recommended: a, because each file holds one concern and ending the trial is a delete, not an edit.
+  - NEW_ANS:
+- Q3: Where do the audit records live?
+  - a. `~/repos/plans/subagent-audit/`, committed in the box-level plans repo.
+  - b. `~/dotfiles/plans/08-feat-subagent-delegation/audit/`, next to this plan.
+  - c. Not committed: a scratch folder under `~/.cache`.
+  - Recommended: a, because the records name repos and tasks from every project, which is box data rather than dotfiles content, and dotfiles is pushed to GitHub.
+  - NEW_ANS:
+- Q4: Trial length and end date.
+  - a. Two weeks, ending 2026-12-10, end date written into the rule file.
+  - b. Until about 20-30 records exist, whichever comes later.
+  - Recommended: a with a floor of 20 records; the Anthropic post found about 20 cases enough to see the early effects.
+  - NEW_ANS:
+- Q5: Deliberate variation of model, effort and plan detail during the trial?
+  - a. Yes, on about one run in four, varying one knob and recording which one.
+  - b. No, observational only.
+  - Recommended: a, because observational runs only measure the default ladder and cannot answer "how small can it be".
+  - NEW_ANS:
+- Q6: How strong is the push?
+  - a. Default to delegating any step that is planned, bounded and checkable; stay in the main agent otherwise.
+  - b. Delegate only when the step would also flood the main context (long reads, many files).
+  - Recommended: a for the trial, since the point is to learn where it breaks; the end-of-trial review can narrow it.
+  - NEW_ANS:
+- Q7: Harvest mechanism.
+  - a. A post-hoc script that reads `~/.claude/projects/*/*/subagents/` and joins the agent-written records on `agentId`.
+  - b. A `SubagentStop` hook that appends the numbers as each run ends.
+  - Recommended: a, because the data is already on disk, it needs no settings change, and the hook has reported bugs with incomplete transcripts.
+  - NEW_ANS:
+- Q8: Should the harvest also cover the 216 past runs, as a baseline before the new rule?
+  - a. Yes, numbers only (they have no verdicts).
+  - b. No, start clean.
+  - Recommended: a; a single read of local files, cheap, and it shows what the unnamed-model runs cost on Opus.
+  - NEW_ANS:
+
+## Sources
+
+- Claude Code docs, subagents: https://code.claude.com/docs/en/sub-agents
+- Anthropic, How we built our multi-agent research system: https://www.anthropic.com/engineering/multi-agent-research-system
+- Community model-routing guides, for the common split only: https://www.mindstudio.ai/blog/smart-orchestrator-cheaper-sub-agent-models-claude-code, https://dev.to/klement_gunndu/pick-the-right-claude-code-model-for-every-task-1p6a
+- SubagentStop payload and bugs: https://claudeissues.com/issue/11726-docs-subagentstop-hook-reference-missing-agent-id-and-agent-transcript-path-adde, https://claudeissues.com/issue/25121-bug-subagentstop-hook-fires-before-agent-transcript-path-is-fully-flushed-to-dis
