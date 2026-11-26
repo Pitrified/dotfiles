@@ -97,6 +97,27 @@ Build for the requirement at hand, not for hypothetical inputs, callers, or futu
   say so and name the ceiling and the upgrade path, do not present it as finished silently.
 - Prefer clear, readable code over clever or compressed one-liners; shorter is not automatically simpler.
 
+## Delegation
+
+This is a standing request from me: delegate to subagents without waiting to be asked, and set `model` and `effort` on every `Agent` call.
+It applies to the main session only; a subagent does its task itself and spawns no agents, so there is at most one layer.
+
+- Delegate a step that is planned, bounded and checkable: a search, a read-and-summarize, a mechanical edit, a sub-plan step with a clear "Done when".
+  Keep in the main session: decisions that are mine, design calls the plan does not settle, the review of delegated work, commits, plan-file edits.
+- Starting ladder, to be tuned:
+  lookups and reading a page on `haiku` or `Explore` at `low` / `medium`;
+  a planned, bounded edit or step on `sonnet` at `medium` / `high`;
+  a heavy step that would flood the main context on `opus` at `high`.
+  Never leave `model` unset: the run then falls back to the main session's model.
+- The prompt states the goal, what the answer is for, the output format, the files and tools to use, the boundaries, and the checks to run before reporting.
+  A short prompt that points to a file holding all of that (a skill, a sub-plan) is fine.
+  State only facts you checked (tree state, counts); split a large build into parts, each with its own check.
+  End it with: "You are a subagent: do not commit, push, or spawn agents."
+  The exception is a subagent in its own worktree (`isolation: "worktree"`): it commits on its worktree branch only, never on the feature branch.
+- Review every result before using it: read the diff, rerun the checks; a report that says "passed" is not a check.
+  A workaround from a subagent is fixed properly or redone, never committed.
+  Items it flags for a second look are handled before the next batch, not deferred.
+
 ## Per-repo instructions
 
 Most repos keep their canonical instructions in `.github/copilot-instructions.md` (and sometimes `AGENTS.md`).

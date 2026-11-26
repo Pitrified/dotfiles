@@ -421,6 +421,9 @@ For each phase, starting at the first one not `done`:
 1. **Review the sub-plan** as in "Reviewing a plan", against the code as it is now, since earlier phases of the same run have changed it.
    Correct the plan where it is wrong; set the phase `in progress` in the frontmatter and the table.
 2. **Implement.**
+   This step, and a fix in step 5, may go to a subagent, as the "Delegation" section of the user's `CLAUDE.md` describes.
+   The sub-plan is the spec its prompt points to, so it has to be current first, which step 1 makes true.
+   The review, the verification, the commits and every plan-file edit stay with the main agent.
 3. **Commit** the implementation.
 4. **Verify** the phase's "Done when" and the project's gates, then run the closing review.
 5. **Fix** what verification and the review found.
